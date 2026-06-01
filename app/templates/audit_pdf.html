@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Audit de Maturit&eacute; IT &mdash; {{ company }}</title>
+<style>
+    /* ── Page setup ── */
+    @page {
+        size: A4;
+        margin: 25mm 20mm 30mm 20mm;
+
+        @bottom-center {
+            content: "Page " counter(page) " / " counter(pages);
+            font-family: sans-serif;
+            font-size: 8pt;
+            color: #6b7280;
+        }
+    }
+
+    /* ── Base reset ── */
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+        font-size: 10.5pt;
+        line-height: 1.55;
+        color: #1f2937;
+        background: #ffffff;
+    }
+
+    /* ── Utility ── */
+    .page-break {
+        page-break-before: always;
+    }
+
+    /* ── Header ── */
+    .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 3px solid #1e3a5f;
+        padding-bottom: 14px;
+        margin-bottom: 28px;
+    }
+
+    .header-left {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+    }
+
+    .header-logo {
+        height: 52px;
+        width: auto;
+    }
+
+    .header-title {
+        font-size: 20pt;
+        font-weight: 700;
+        color: #1e3a5f;
+        letter-spacing: -0.3px;
+    }
+
+    .header-subtitle {
+        font-size: 9pt;
+        color: #6b7280;
+        margin-top: 2px;
+    }
+
+    .header-date {
+        font-size: 9.5pt;
+        color: #4b5563;
+        text-align: right;
+        white-space: nowrap;
+    }
+
+    /* ── Section titles ── */
+    .section-title {
+        font-size: 13pt;
+        font-weight: 700;
+        color: #1e3a5f;
+        border-left: 4px solid #2563eb;
+        padding-left: 10px;
+        margin: 30px 0 14px 0;
+    }
+
+    /* ── Participant info box ── */
+    .info-box {
+        background: #f8fafc;
+        border: 1px solid #d1d5db;
+        border-radius: 6px;
+        padding: 16px 22px;
+        margin-bottom: 10px;
+    }
+
+    .info-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .info-table td {
+        padding: 5px 0;
+        vertical-align: top;
+    }
+
+    .info-label {
+        font-weight: 600;
+        color: #1e3a5f;
+        width: 180px;
+        font-size: 10pt;
+    }
+
+    .info-value {
+        color: #374151;
+        font-size: 10pt;
+    }
+
+    /* ── Radar chart ── */
+    .radar-wrapper {
+        text-align: center;
+        margin: 18px 0 10px 0;
+    }
+
+    .radar-wrapper img {
+        width: 400px;
+        height: auto;
+        max-width: 100%;
+    }
+
+    /* ── Scores table ── */
+    .scores-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 12px 0 10px 0;
+        font-size: 10pt;
+    }
+
+    .scores-table thead th {
+        background: #1e3a5f;
+        color: #ffffff;
+        font-weight: 600;
+        padding: 9px 12px;
+        text-align: left;
+        font-size: 9.5pt;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+    }
+
+    .scores-table thead th:first-child {
+        border-radius: 4px 0 0 0;
+    }
+
+    .scores-table thead th:last-child {
+        border-radius: 0 4px 0 0;
+        text-align: center;
+    }
+
+    .scores-table thead th:nth-child(2),
+    .scores-table thead th:nth-child(3) {
+        text-align: center;
+    }
+
+    .scores-table tbody td {
+        padding: 8px 12px;
+        border-bottom: 1px solid #e5e7eb;
+    }
+
+    .scores-table tbody tr:nth-child(even) {
+        background: #f9fafb;
+    }
+
+    .scores-table tbody tr:last-child td:first-child {
+        border-radius: 0 0 0 4px;
+    }
+
+    .scores-table tbody tr:last-child td:last-child {
+        border-radius: 0 0 4px 0;
+    }
+
+    .scores-table .col-score {
+        text-align: center;
+        font-weight: 500;
+    }
+
+    .scores-table .col-ecart {
+        text-align: center;
+        font-weight: 700;
+    }
+
+    .ecart-positive {
+        color: #16a34a;
+    }
+
+    .ecart-negative {
+        color: #dc2626;
+    }
+
+    .ecart-neutral {
+        color: #6b7280;
+    }
+
+    /* ── Audit text / AI analysis ── */
+    .audit-text {
+        background: #f8fafc;
+        border: 1px solid #d1d5db;
+        border-radius: 6px;
+        padding: 20px 24px;
+        margin: 12px 0 10px 0;
+        font-size: 10pt;
+        line-height: 1.65;
+        white-space: pre-wrap;
+        word-wrap: break-word;
+    }
+
+    /* Bold the known section headings inside the audit text */
+    .audit-section-heading {
+        display: block;
+        font-weight: 700;
+        font-size: 11pt;
+        color: #1e3a5f;
+        margin-top: 16px;
+        margin-bottom: 4px;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+    }
+
+    .audit-section-heading:first-child {
+        margin-top: 0;
+    }
+
+    /* ── Footer ── */
+    .footer {
+        margin-top: 40px;
+        border-top: 2px solid #1e3a5f;
+        padding-top: 12px;
+        text-align: center;
+        font-size: 8.5pt;
+        color: #6b7280;
+        line-height: 1.6;
+    }
+
+    .footer strong {
+        color: #1e3a5f;
+    }
+</style>
+</head>
+<body>
+
+    <!-- ============================================================
+         HEADER
+         ============================================================ -->
+    <div class="header">
+        <div class="header-left">
+            <img class="header-logo"
+                 src="static/assets/logo.svg"
+                 alt="Logo"
+                 onerror="this.style.display='none'">
+            <div>
+                <div class="header-title">Audit de Maturit&eacute; IT</div>
+                <div class="header-subtitle">Rapport personnalis&eacute; &mdash; Transformation Num&eacute;rique</div>
+            </div>
+        </div>
+        <div class="header-date">{{ date }}</div>
+    </div>
+
+    <!-- ============================================================
+         SECTION 1 — PARTICIPANT INFO
+         ============================================================ -->
+    <div class="section-title">Informations du Participant</div>
+    <div class="info-box">
+        <table class="info-table">
+            <tr>
+                <td class="info-label">Nom</td>
+                <td class="info-value">{{ name }}</td>
+            </tr>
+            <tr>
+                <td class="info-label">Entreprise</td>
+                <td class="info-value">{{ company }}</td>
+            </tr>
+            <tr>
+                <td class="info-label">Taille de l'entreprise</td>
+                <td class="info-value">{{ taille }} collaborateurs</td>
+            </tr>
+        </table>
+    </div>
+
+    <!-- ============================================================
+         SECTION 2 — RADAR CHART
+         ============================================================ -->
+    <div class="section-title">Cartographie des Comp&eacute;tences</div>
+    <div class="radar-wrapper">
+        <img src="data:image/png;base64,{{ radar_image_b64 }}"
+             alt="Radar Chart — Maturit&eacute; IT">
+    </div>
+
+    <!-- ============================================================
+         SECTION 3 — SCORES TABLE
+         ============================================================ -->
+    <div class="section-title">D&eacute;tail des Scores</div>
+    <table class="scores-table">
+        <thead>
+            <tr>
+                <th>Axe</th>
+                <th>Votre Score</th>
+                <th>Moyenne Nationale</th>
+                <th>&Eacute;cart</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in scores %}
+            <tr>
+                <td>{{ row.label }}</td>
+                <td class="col-score">{{ row.individual }}%</td>
+                <td class="col-score">{{ row.national }}%</td>
+                <td class="col-ecart {% if row.ecart > 0 %}ecart-positive{% elif row.ecart < 0 %}ecart-negative{% else %}ecart-neutral{% endif %}">
+                    {% if row.ecart > 0 %}+{% endif %}{{ row.ecart }}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <!-- ============================================================
+         SECTION 4 — AI ANALYSIS  (page break before)
+         ============================================================ -->
+    <div class="page-break"></div>
+    <div class="section-title">Analyse &amp; Recommandations</div>
+    <div class="audit-text">
+        {#
+           Replace the known section headings with styled spans.
+           We chain multiple replace() calls; order does not matter.
+        #}
+        {{ audit_text
+            | replace("DIAGNOSTIC", '<span class="audit-section-heading">DIAGNOSTIC</span>')
+            | replace("POINTS FORTS", '<span class="audit-section-heading">POINTS FORTS</span>')
+            | replace("RECOMMANDATIONS PRIORITAIRES", '<span class="audit-section-heading">RECOMMANDATIONS PRIORITAIRES</span>')
+            | safe
+        }}
+    </div>
+
+    <!-- ============================================================
+         FOOTER
+         ============================================================ -->
+    <div class="footer">
+        <strong>Masterclass DSI &mdash; L'Architecture Identity Driven</strong><br>
+        Contact : votre-email@example.com<br>
+        &copy; {{ date[:4] if date|length >= 4 else "2026" }} Masterclass DSI &mdash; Tous droits r&eacute;serv&eacute;s
+    </div>
+
+</body>
+</html>

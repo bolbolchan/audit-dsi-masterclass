@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Masterclass DSI — Audit de Maturit&eacute; IT | Audit DSI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            orange: '#FC8854',
+                            'orange-light': '#FD9F49',
+                            'orange-dark': '#F73F0B',
+                            navy: '#001441',
+                            peach: '#ffeae3',
+                            gray: '#242424',
+                        }
+                    },
+                    borderRadius: {
+                        'card': '20px',
+                        'btn': '30px',
+                    },
+                    boxShadow: {
+                        'card': '0px 15px 25px rgba(0,0,0,0.1)',
+                        'card-hover': '0px 20px 35px rgba(0,0,0,0.15)',
+                    },
+                    fontFamily: {
+                        sans: [
+                            'Gotham', 'system-ui', '-apple-system',
+                            'BlinkMacSystemFont', 'Segoe UI', 'Roboto',
+                            'Helvetica Neue', 'Arial', 'sans-serif'
+                        ],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Gradient button */
+        .btn-brand {
+            background: linear-gradient(180deg, #FD9F49 0%, #F73F0B 100%);
+            color: #FFFFFF;
+            border: 2px solid transparent;
+            border-radius: 30px;
+            padding: 15px 30px;
+            font-weight: 700;
+            font-size: 1.05rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .btn-brand:hover {
+            background: #FFFFFF;
+            color: #FC8854;
+            border-color: #FC8854;
+        }
+        .btn-brand:active {
+            transform: scale(0.97);
+        }
+
+        /* Toggle switch */
+        .toggle-track {
+            width: 52px;
+            height: 28px;
+            background: #d1d5db;
+            border-radius: 9999px;
+            position: relative;
+            cursor: pointer;
+            transition: background 0.3s ease;
+            flex-shrink: 0;
+        }
+        .toggle-track.active {
+            background: linear-gradient(180deg, #FD9F49 0%, #F73F0B 100%);
+        }
+        .toggle-knob {
+            width: 22px;
+            height: 22px;
+            background: #FFFFFF;
+            border-radius: 9999px;
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            transition: transform 0.3s ease;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+        .toggle-track.active .toggle-knob {
+            transform: translateX(24px);
+        }
+
+        /* Radio option cards */
+        .radio-option {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: #FFFFFF;
+            border: 2px solid #e5e7eb;
+            border-radius: 14px;
+            padding: 14px 18px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .radio-option:hover {
+            border-color: #FC8854;
+            background: #fff8f5;
+        }
+        .radio-option.selected {
+            border-color: #FC8854;
+            background: #ffeae3;
+        }
+        .radio-option .radio-dot {
+            width: 22px;
+            height: 22px;
+            border-radius: 9999px;
+            border: 2px solid #d1d5db;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: border-color 0.25s ease;
+        }
+        .radio-option.selected .radio-dot {
+            border-color: #FC8854;
+        }
+        .radio-option .radio-dot-inner {
+            width: 12px;
+            height: 12px;
+            border-radius: 9999px;
+            background: linear-gradient(180deg, #FD9F49 0%, #F73F0B 100%);
+            transform: scale(0);
+            transition: transform 0.25s ease;
+        }
+        .radio-option.selected .radio-dot-inner {
+            transform: scale(1);
+        }
+
+        /* Checkbox option cards */
+        .checkbox-option {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: #FFFFFF;
+            border: 2px solid #e5e7eb;
+            border-radius: 14px;
+            padding: 14px 18px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .checkbox-option:hover {
+            border-color: #FC8854;
+            background: #fff8f5;
+        }
+        .checkbox-option.selected {
+            border-color: #FC8854;
+            background: #ffeae3;
+        }
+        .checkbox-option .check-box {
+            width: 22px;
+            height: 22px;
+            border-radius: 6px;
+            border: 2px solid #d1d5db;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: all 0.25s ease;
+        }
+        .checkbox-option.selected .check-box {
+            border-color: #FC8854;
+            background: linear-gradient(180deg, #FD9F49 0%, #F73F0B 100%);
+        }
+        .checkbox-option .check-icon {
+            opacity: 0;
+            transition: opacity 0.25s ease;
+        }
+        .checkbox-option.selected .check-icon {
+            opacity: 1;
+        }
+
+        /* Slide-down animation */
+        .personal-fields {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease, opacity 0.4s ease;
+            opacity: 0;
+        }
+        .personal-fields.open {
+            max-height: 400px;
+            opacity: 1;
+        }
+
+        /* Question card entrance */
+        .q-card {
+            opacity: 0;
+            transform: translateY(24px);
+            animation: cardIn 0.5s ease forwards;
+        }
+        @keyframes cardIn {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Stagger animations */
+        .q-card:nth-child(1) { animation-delay: 0.05s; }
+        .q-card:nth-child(2) { animation-delay: 0.10s; }
+        .q-card:nth-child(3) { animation-delay: 0.15s; }
+        .q-card:nth-child(4) { animation-delay: 0.20s; }
+        .q-card:nth-child(5) { animation-delay: 0.25s; }
+        .q-card:nth-child(6) { animation-delay: 0.30s; }
+        .q-card:nth-child(7) { animation-delay: 0.35s; }
+        .q-card:nth-child(8) { animation-delay: 0.40s; }
+
+        /* Textarea focus */
+        textarea:focus {
+            outline: none;
+            border-color: #FC8854;
+            box-shadow: 0 0 0 3px rgba(252, 136, 84, 0.15);
+        }
+
+        /* Input focus */
+        input[type="text"]:focus,
+        input[type="email"]:focus {
+            outline: none;
+            border-color: #FC8854;
+            box-shadow: 0 0 0 3px rgba(252, 136, 84, 0.15);
+        }
+
+        /* Question badge */
+        .q-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            border-radius: 10px;
+            background: linear-gradient(180deg, #FD9F49 0%, #F73F0B 100%);
+            color: #FFFFFF;
+            font-weight: 800;
+            font-size: 0.8rem;
+            flex-shrink: 0;
+        }
+
+        /* Confirmation fade-in */
+        .confirmation {
+            animation: fadeUp 0.6s ease forwards;
+        }
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Subtle pulse on the submit button */
+        @keyframes subtlePulse {
+            0%, 100% { box-shadow: 0 4px 15px rgba(252, 136, 84, 0.3); }
+            50% { box-shadow: 0 4px 25px rgba(252, 136, 84, 0.5); }
+        }
+        .btn-brand {
+            animation: subtlePulse 3s ease-in-out infinite;
+        }
+        .btn-brand:hover {
+            animation: none;
+        }
+
+        /* Counter styling */
+        .counter-pill {
+            background: #ffeae3;
+            border-radius: 9999px;
+            padding: 6px 16px;
+            font-size: 0.8rem;
+            color: #001441;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .counter-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 9999px;
+            background: #FC8854;
+            animation: counterPulse 2s ease-in-out infinite;
+        }
+        @keyframes counterPulse {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+
+        /* Smooth scrolling */
+        html {
+            scroll-behavior: smooth;
+        }
+    </style>
+</head>
+<body class="bg-white min-h-screen font-sans text-brand-gray">
+
+    <!-- =============================== -->
+    <!--           FORM VIEW             -->
+    <!-- =============================== -->
+    <div id="formView">
+
+        <!-- Header -->
+        <header class="bg-brand-navy text-white pt-10 pb-12 px-6 text-center relative overflow-hidden">
+            <!-- Decorative circles -->
+            <div class="absolute -top-16 -right-16 w-48 h-48 rounded-full bg-brand-orange opacity-10"></div>
+            <div class="absolute -bottom-10 -left-10 w-32 h-32 rounded-full bg-brand-orange opacity-10"></div>
+
+            <div class="relative z-10 max-w-lg mx-auto">
+                <!-- Logo -->
+                <div class="mb-6">
+                    <img
+                        src="/static/assets/logo.svg"
+                        alt="Logo"
+                        class="h-10 mx-auto"
+                        onerror="this.onerror=null; this.parentElement.innerHTML='<div class=\'text-2xl font-extrabold tracking-tight\'>AUDIT DSI<span class=\'text-brand-orange\'>.</span></div>';"
+                    >
+                </div>
+                <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight mb-2">
+                    Masterclass DSI
+                </h1>
+                <p class="text-brand-orange font-semibold text-base sm:text-lg">
+                    Audit de Maturit&eacute; IT
+                </p>
+                <p class="text-gray-400 text-sm mt-3 max-w-sm mx-auto leading-relaxed">
+                    R&eacute;pondez &agrave; 8 questions pour &eacute;valuer la maturit&eacute; num&eacute;rique de votre organisation.
+                </p>
+            </div>
+        </header>
+
+        <!-- Main form container -->
+        <main class="max-w-lg mx-auto px-4 sm:px-6 -mt-6 pb-12">
+
+            <form id="auditForm" novalidate>
+
+                <!-- ===== Toggle Card ===== -->
+                <div class="bg-white rounded-card shadow-card p-6 mb-6">
+                    <div class="flex items-center justify-between gap-4">
+                        <div class="flex-1">
+                            <p id="toggleLabel" class="text-sm font-semibold text-brand-navy leading-snug">
+                                Rester anonyme
+                            </p>
+                            <p class="text-xs text-gray-400 mt-1 leading-relaxed">
+                                Activez pour recevoir votre audit personnalis&eacute; par email.
+                            </p>
+                        </div>
+                        <div id="toggleSwitch" class="toggle-track" role="switch" aria-checked="false" tabindex="0">
+                            <div class="toggle-knob"></div>
+                        </div>
+                    </div>
+
+                    <!-- Personal fields (hidden by default) -->
+                    <div id="personalFields" class="personal-fields mt-4">
+                        <div class="space-y-3 pt-3 border-t border-gray-100">
+                            <div>
+                                <label for="fieldName" class="block text-xs font-semibold text-brand-navy mb-1.5">Nom complet</label>
+                                <input
+                                    type="text"
+                                    id="fieldName"
+                                    name="name"
+                                    placeholder="Jean Dupont"
+                                    class="w-full border-2 border-gray-200 rounded-xl px-4 py-3 text-sm transition-all"
+                                >
+                            </div>
+                            <div>
+                                <label for="fieldCompany" class="block text-xs font-semibold text-brand-navy mb-1.5">Entreprise</label>
+                                <input
+                                    type="text"
+                                    id="fieldCompany"
+                                    name="company"
+                                    placeholder="Nom de votre entreprise"
+                                    class="w-full border-2 border-gray-200 rounded-xl px-4 py-3 text-sm transition-all"
+                                >
+                            </div>
+                            <div>
+                                <label for="fieldEmail" class="block text-xs font-semibold text-brand-navy mb-1.5">Email professionnel</label>
+                                <input
+                                    type="email"
+                                    id="fieldEmail"
+                                    name="email"
+                                    placeholder="jean.dupont@entreprise.com"
+                                    class="w-full border-2 border-gray-200 rounded-xl px-4 py-3 text-sm transition-all"
+                                >
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+
+                <!-- ===== Questions ===== -->
+
+                <!-- Q1 -->
+                <div class="q-card bg-white rounded-card shadow-card p-6 mb-5">
+                    <div class="flex items-start gap-3 mb-4">
+                        <span class="q-badge">Q1</span>
+                        <h2 class="text-sm sm:text-base font-bold text-brand-navy leading-snug">
+                            Combien avez-vous de collaborateurs ?
+                        </h2>
+                    </div>
+                    <div class="space-y-3" data-radio-group="q1">
+                        <label class="radio-option" data-value="10-100">
+                            <span class="radio-dot"><span class="radio-dot-inner"></span></span>
+                            <span class="text-sm font-medium">10 &ndash; 100</span>
+                            <input type="radio" name="q1" value="10-100" class="hidden">
+                        </label>
+                        <label class="radio-option" data-value="100-1000">
+                            <span class="radio-dot"><span class="radio-dot-inner"></span></span>
+                            <span class="text-sm font-medium">100 &ndash; 1 000</span>
+                            <input type="radio" name="q1" value="100-1000" class="hidden">
+                        </label>
+                        <label class="radio-option" data-value="1000+">
+                            <span class="radio-dot"><span class="radio-dot-inner"></span></span>
+                            <span class="text-sm font-medium">1 000+</span>
+                            <input type="radio" name="q1" value="1000+" class="hidden">
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Q2 -->
+                <div class="q-card bg-white rounded-card shadow-card p-6 mb-5">
+                    <div class="flex items-start gap-3 mb-4">
+                        <span class="q-badge">Q2</span>
+                        <h2 class="text-sm sm:text-base font-bold text-brand-navy leading-snug">
+                            Comment est d&eacute;clench&eacute;e la cr&eacute;ation des acc&egrave;s informatiques pour un nouvel arrivant ?
+                        </h2>
+                    </div>
+                    <div class="space-y-3" data-radio-group="q2">
+                        <label class="radio-option" data-value="1">
+                            <span class="radio-dot"><span class="radio-dot-inner"></span></span>
+                            <span class="text-sm font-medium">Manuellement, via communication RH-DSI</span>
+                            <input type="radio" name="q2" value="1" class="hidden">
+                        </label>
+                        <label class="radio-option" data-value="2">
+                            <span class="radio-dot"><span class="radio-dot-inner"></span></span>
+                            <span class="text-sm font-medium">Via Ticket automatique</span>
+                            <input type="radio" name="q2" value="2" class="hidden">
+                        </label>
+                        <label class="radio-option" data-value="3">
+                            <span class="radio-dot"><span class="radio-dot-inner"></span></span>
+                            <span class="text-sm font-medium">Cr&eacute;ation automatique via trigger</span>
+                            <input type="radio" name="q2" value="3" class="hidden">
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Q3 -->
+                <div class="q-card bg-white rounded-card shadow-card p-6 mb-5">
+                    <div class="flex items-start gap-3 mb-4">
+                        <span class="q-badge">Q3</span>
+                        <h2 class="text-sm sm:text-base font-bold text-brand-navy leading-snug">
+                            Vos collaborateurs doivent-ils retenir plusieurs mots de passe diff&eacute;rents ?
+                        </h2>
+                    </div>
+                    <div class="space-y-3" data-radio-group="q3">
+                        <label class="radio-option" data-value="1">
+                            <span class="radio-dot"><span class="radio-dot-inner"></span></span>
+                            <span class="text-sm font-medium">Oui</span>
+                            <input type="radio" name="q3" value="1" class="hidden">
+                        </label>
+                        <label class="radio-option" data-value="2">
+                            <span class="radio-dot"><span class="radio-dot-inner"></span></span>
+                            <span class="text-sm font-medium">SSO mais pas sur tout</span>
+                            <input type="radio" name="q3" value="2" class="hidden">
+                        </label>
+                        <label class="radio-option" data-value="3">
+                            <span class="radio-dot"><span class="radio-dot-inner"></span></span>
+                            <span class="text-sm font-medium">SSO Total, pas de shadow IT</span>
+                            <input type="radio" name="q3" value="3" class="hidden">
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Q4 -->
+                <div class="q-card bg-white rounded-card shadow-card p-6 mb-5">
+                    <div class="flex items-start gap-3 mb-4">
+                        <span class="q-badge">Q4</span>
+                        <h2 class="text-sm sm:text-base font-bold text-brand-navy leading-snug">
+                            Vos directions ont-elles parfois des chiffres contradictoires ?
+                        </h2>
+                    </div>
+                    <div class="space-y-3" data-radio-group="q4">
+                        <label class="radio-option" data-value="1">
+                            <span class="radio-dot"><span class="radio-dot-inner"></span></span>
+                            <span class="text-sm font-medium">Oui, &ccedil;a arrive</span>
+                            <input type="radio" name="q4" value="1" class="hidden">
+                        </label>
+                        <label class="radio-option" data-value="2">
+                            <span class="radio-dot"><span class="radio-dot-inner"></span></span>
+                            <span class="text-sm font-medium">Non, source de v&eacute;rit&eacute; unique</span>
+                            <input type="radio" name="q4" value="2" class="hidden">
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Q5 -->
+                <div class="q-card bg-white rounded-card shadow-card p-6 mb-5">
+                    <div class="flex items-start gap-3 mb-4">
+                        <span class="q-badge">Q5</span>
+                        <h2 class="text-sm sm:text-base font-bold text-brand-navy leading-snug">
+                            &Ecirc;tes-vous propri&eacute;taire de vos donn&eacute;es historiques ?
+                        </h2>
+                    </div>
+                    <div class="space-y-3" data-radio-group="q5">
+                        <label class="radio-option" data-value="1">
+                            <span class="radio-dot"><span class="radio-dot-inner"></span></span>
+                            <span class="text-sm font-medium">Pas d'extractions depuis les SaaS</span>
+                            <input type="radio" name="q5" value="1" class="hidden">
+                        </label>
+                        <label class="radio-option" data-value="2">
+                            <span class="radio-dot"><span class="radio-dot-inner"></span></span>
+                            <span class="text-sm font-medium">Extractions dans des BDD</span>
+                            <input type="radio" name="q5" value="2" class="hidden">
+                        </label>
+                        <label class="radio-option" data-value="3">
+                            <span class="radio-dot"><span class="radio-dot-inner"></span></span>
+                            <span class="text-sm font-medium">Extractions + gestion centralis&eacute;e (LakeHouse)</span>
+                            <input type="radio" name="q5" value="3" class="hidden">
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Q6 -->
+                <div class="q-card bg-white rounded-card shadow-card p-6 mb-5">
+                    <div class="flex items-start gap-3 mb-4">
+                        <span class="q-badge">Q6</span>
+                        <h2 class="text-sm sm:text-base font-bold text-brand-navy leading-snug">
+                            Vos tableaux de bord sont-ils mis &agrave; jour manuellement ?
+                        </h2>
+                    </div>
+                    <div class="space-y-3" data-radio-group="q6">
+                        <label class="radio-option" data-value="1">
+                            <span class="radio-dot"><span class="radio-dot-inner"></span></span>
+                            <span class="text-sm font-medium">Oui, via Excel/Sheet</span>
+                            <input type="radio" name="q6" value="1" class="hidden">
+                        </label>
+                        <label class="radio-option" data-value="2">
+                            <span class="radio-dot"><span class="radio-dot-inner"></span></span>
+                            <span class="text-sm font-medium">Non, tableau dynamique</span>
+                            <input type="radio" name="q6" value="2" class="hidden">
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Q7 (Multi-select) -->
+                <div class="q-card bg-white rounded-card shadow-card p-6 mb-5">
+                    <div class="flex items-start gap-3 mb-2">
+                        <span class="q-badge">Q7</span>
+                        <h2 class="text-sm sm:text-base font-bold text-brand-navy leading-snug">
+                            O&ugrave; en est l'usage de l'IA g&eacute;n&eacute;rative dans vos &eacute;quipes ?
+                        </h2>
+                    </div>
+                    <p class="text-xs text-gray-400 ml-11 mb-4">Plusieurs r&eacute;ponses possibles</p>
+                    <div class="space-y-3" data-checkbox-group="q7">
+                        <label class="checkbox-option" data-value="1">
+                            <span class="check-box">
+                                <svg class="check-icon w-3.5 h-3.5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                                </svg>
+                            </span>
+                            <span class="text-sm font-medium">Interdite ou bloqu&eacute;e</span>
+                            <input type="checkbox" name="q7" value="1" class="hidden">
+                        </label>
+                        <label class="checkbox-option" data-value="2">
+                            <span class="check-box">
+                                <svg class="check-icon w-3.5 h-3.5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                                </svg>
+                            </span>
+                            <span class="text-sm font-medium">Shadow IT sans contr&ocirc;le</span>
+                            <input type="checkbox" name="q7" value="2" class="hidden">
+                        </label>
+                        <label class="checkbox-option" data-value="3">
+                            <span class="check-box">
+                                <svg class="check-icon w-3.5 h-3.5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                                </svg>
+                            </span>
+                            <span class="text-sm font-medium">Licences outils grand public</span>
+                            <input type="checkbox" name="q7" value="3" class="hidden">
+                        </label>
+                        <label class="checkbox-option" data-value="4">
+                            <span class="check-box">
+                                <svg class="check-icon w-3.5 h-3.5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                                </svg>
+                            </span>
+                            <span class="text-sm font-medium">IA interne s&eacute;curis&eacute;e connect&eacute;e aux donn&eacute;es</span>
+                            <input type="checkbox" name="q7" value="4" class="hidden">
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Q8 (Textarea) -->
+                <div class="q-card bg-white rounded-card shadow-card p-6 mb-8">
+                    <div class="flex items-start gap-3 mb-4">
+                        <span class="q-badge">Q8</span>
+                        <h2 class="text-sm sm:text-base font-bold text-brand-navy leading-snug">
+                            Si vous aviez une baguette magique, quel est LE probl&egrave;me informatique que vous supprimeriez ?
+                        </h2>
+                    </div>
+                    <textarea
+                        id="q8"
+                        name="q8"
+                        rows="4"
+                        placeholder="D&eacute;crivez votre souhait..."
+                        class="w-full border-2 border-gray-200 rounded-2xl px-4 py-3 text-sm resize-none transition-all leading-relaxed"
+                    ></textarea>
+                </div>
+
+
+                <!-- Submit button -->
+                <div class="text-center mb-8">
+                    <button type="submit" id="submitBtn" class="btn-brand w-full sm:w-auto min-w-[260px]">
+                        Soumettre mon audit
+                    </button>
+                </div>
+
+            </form>
+
+            <!-- Response counter -->
+            <div id="counterSection" class="text-center pb-6" style="display: none;">
+                <div class="counter-pill inline-flex">
+                    <span class="counter-dot"></span>
+                    <span id="counterText">-- r&eacute;ponses enregistr&eacute;es</span>
+                </div>
+            </div>
+
+        </main>
+
+    </div>
+
+
+    <!-- =============================== -->
+    <!--       CONFIRMATION VIEW          -->
+    <!-- =============================== -->
+    <div id="confirmView" style="display: none;">
+        <div class="min-h-screen flex items-center justify-center px-6 bg-gradient-to-b from-brand-navy to-[#001e5c]">
+            <div class="confirmation bg-white rounded-card shadow-card p-8 sm:p-10 max-w-md w-full text-center">
+                <!-- Checkmark circle -->
+                <div class="mx-auto mb-6 w-20 h-20 rounded-full flex items-center justify-center"
+                     style="background: linear-gradient(180deg, #FD9F49 0%, #F73F0B 100%);">
+                    <svg class="w-10 h-10 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                    </svg>
+                </div>
+
+                <h2 class="text-xl sm:text-2xl font-extrabold text-brand-navy mb-3">
+                    Merci !
+                </h2>
+                <p id="confirmMessage" class="text-sm text-brand-gray leading-relaxed mb-6">
+                    <!-- Filled dynamically -->
+                </p>
+
+                <div class="pt-4 border-t border-gray-100">
+                    <div class="flex items-center justify-center gap-2">
+                        <img
+                            src="/static/assets/logo.svg"
+                            alt="Logo"
+                            class="h-6"
+                            onerror="this.onerror=null; this.parentElement.innerHTML='<span class=\'text-sm font-bold text-brand-navy\'>AUDIT DSI<span class=\'text-brand-orange\'>.</span></span>';"
+                        >
+                    </div>
+                    <p class="text-xs text-gray-400 mt-2">Masterclass DSI &mdash; Audit de Maturit&eacute; IT</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- =============================== -->
+    <!--         INLINE SCRIPTS           -->
+    <!-- =============================== -->
+    <script>
+    (function () {
+        'use strict';
+
+        // ---------- Toggle ----------
+        const toggle = document.getElementById('toggleSwitch');
+        const toggleLabel = document.getElementById('toggleLabel');
+        const personalFields = document.getElementById('personalFields');
+        let isPersonalized = false;
+
+        toggle.addEventListener('click', function () {
+            isPersonalized = !isPersonalized;
+            toggle.classList.toggle('active', isPersonalized);
+            toggle.setAttribute('aria-checked', isPersonalized);
+            personalFields.classList.toggle('open', isPersonalized);
+            toggleLabel.textContent = isPersonalized
+                ? 'Recevoir mon audit personnalis\u00e9 par email'
+                : 'Rester anonyme';
+        });
+
+        toggle.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                toggle.click();
+            }
+        });
+
+
+        // ---------- Radio buttons ----------
+        document.querySelectorAll('[data-radio-group]').forEach(function (group) {
+            var options = group.querySelectorAll('.radio-option');
+            options.forEach(function (opt) {
+                opt.addEventListener('click', function () {
+                    options.forEach(function (o) {
+                        o.classList.remove('selected');
+                        o.querySelector('input').checked = false;
+                    });
+                    opt.classList.add('selected');
+                    opt.querySelector('input').checked = true;
+                });
+            });
+        });
+
+
+        // ---------- Checkbox buttons ----------
+        document.querySelectorAll('[data-checkbox-group]').forEach(function (group) {
+            var options = group.querySelectorAll('.checkbox-option');
+            options.forEach(function (opt) {
+                opt.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    var input = opt.querySelector('input');
+                    var isChecked = opt.classList.contains('selected');
+                    opt.classList.toggle('selected', !isChecked);
+                    input.checked = !isChecked;
+                });
+            });
+        });
+
+
+        // ---------- Stats counter ----------
+        (function loadStats() {
+            fetch('/api/stats')
+                .then(function (res) { return res.json(); })
+                .then(function (data) {
+                    var count = data.total_responses || 0;
+                    if (count > 0) {
+                        document.getElementById('counterText').textContent =
+                            count + ' r\u00e9ponse' + (count > 1 ? 's' : '') + ' enregistr\u00e9e' + (count > 1 ? 's' : '');
+                        document.getElementById('counterSection').style.display = 'block';
+                    }
+                })
+                .catch(function () {
+                    // Silently ignore if stats endpoint is unavailable
+                });
+        })();
+
+
+        // ---------- Form submission ----------
+        var form = document.getElementById('auditForm');
+
+        form.addEventListener('submit', function (e) {
+            e.preventDefault();
+
+            var submitBtn = document.getElementById('submitBtn');
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Envoi en cours...';
+            submitBtn.style.opacity = '0.7';
+
+            // Collect data
+            var payload = {
+                anonymous: !isPersonalized
+            };
+
+            if (isPersonalized) {
+                payload.name = document.getElementById('fieldName').value.trim();
+                payload.company = document.getElementById('fieldCompany').value.trim();
+                payload.email = document.getElementById('fieldEmail').value.trim();
+            }
+
+            // Validation
+            var missing = [];
+
+            // Q1: string value
+            var q1Checked = form.querySelector('input[name="q1"]:checked');
+            if (!q1Checked) missing.push('Q1');
+            payload.q1 = q1Checked ? q1Checked.value : '10-100';
+
+            // Q2-Q6: single-select radios (integer values)
+            for (var i = 2; i <= 6; i++) {
+                var checked = form.querySelector('input[name="q' + i + '"]:checked');
+                if (!checked) missing.push('Q' + i);
+                payload['q' + i] = checked ? parseInt(checked.value, 10) : 1;
+            }
+
+            // Q7: multi-select checkboxes (integer values)
+            var q7Checked = form.querySelectorAll('input[name="q7"]:checked');
+            if (q7Checked.length === 0) missing.push('Q7');
+            payload.q7 = Array.prototype.map.call(q7Checked, function (cb) { return parseInt(cb.value, 10); });
+
+            if (missing.length > 0) {
+                alert('Veuillez r\u00e9pondre aux questions : ' + missing.join(', '));
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Soumettre mon audit';
+                submitBtn.style.opacity = '1';
+                return;
+            }
+
+            if (isPersonalized && (!payload.email || !payload.name)) {
+                alert('Veuillez renseigner votre nom et votre email pour recevoir l\u2019audit personnalis\u00e9.');
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Soumettre mon audit';
+                submitBtn.style.opacity = '1';
+                return;
+            }
+
+            // Q8: textarea
+            payload.q8 = document.getElementById('q8').value.trim();
+
+            // Show confirmation
+            function showConfirmation() {
+                var confirmMsg = document.getElementById('confirmMessage');
+                if (isPersonalized && payload.name && payload.email) {
+                    confirmMsg.innerHTML =
+                        'Merci <strong>' + escapeHtml(payload.name) + '</strong> ! ' +
+                        'Votre audit personnalis\u00e9 vous sera envoy\u00e9 par email \u00e0 ' +
+                        '<strong>' + escapeHtml(payload.email) + '</strong>.';
+                } else {
+                    confirmMsg.textContent =
+                        'Merci pour votre contribution anonyme ! Vos r\u00e9ponses alimentent l\u2019analyse collective.';
+                }
+                document.getElementById('formView').style.display = 'none';
+                document.getElementById('confirmView').style.display = 'block';
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+
+            // Attempt to call form.js logic if available
+            if (typeof window.submitAudit === 'function') {
+                window.submitAudit(payload)
+                    .then(function () { showConfirmation(); })
+                    .catch(function () { showConfirmation(); });
+            } else {
+                // Fallback: POST directly
+                fetch('/api/submit', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                })
+                .then(function () { showConfirmation(); })
+                .catch(function () { showConfirmation(); });
+            }
+        });
+
+        // Utility: escape HTML
+        function escapeHtml(str) {
+            var div = document.createElement('div');
+            div.appendChild(document.createTextNode(str));
+            return div.innerHTML;
+        }
+
+    })();
+    </script>
+
+    <!-- External form logic (loaded before inline script uses it via DOMContentLoaded) -->
+    <script src="/static/js/form.js"></script>
+
+</body>
+</html>

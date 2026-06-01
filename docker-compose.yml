@@ -1,0 +1,9 @@
+services:
+  audit-dsi:
+    build: .
+    ports:
+      - "127.0.0.1:8090:8000"
+    env_file: .env
+    volumes:
+      - ./app/static/assets:/app/static/assets
+    restart: unless-stopped

@@ -1,0 +1,58 @@
+/* style.css — Styles complémentaires pour l'audit DSI */
+
+:root {
+  --brand-orange: #FC8854;
+  --brand-orange-light: #FD9F49;
+  --brand-orange-dark: #F73F0B;
+  --brand-navy: #001441;
+  --brand-peach: #ffeae3;
+  --brand-gray: #242424;
+  --brand-white: #FFFFFF;
+  --brand-gradient: linear-gradient(180deg, #FD9F49 0%, #F73F0B 100%);
+}
+
+/* Animations */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+.animate-fade-in-up {
+  animation: fadeInUp 0.5s ease-out forwards;
+}
+
+.animate-pulse-dot {
+  animation: pulse-dot 2s ease-in-out infinite;
+}
+
+/* Scrollbar personnalisée */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--brand-orange);
+  border-radius: 3px;
+}
+
+/* Print styles pour le dashboard */
+@media print {
+  .admin-controls {
+    display: none !important;
+  }
+}

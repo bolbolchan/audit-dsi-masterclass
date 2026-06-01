@@ -1,0 +1,51 @@
+{
+  "axes": {
+    "q2": {
+      "label": "Onboarding IT",
+      "national_avg": 42,
+      "sources": [
+        "CESIN 2025 : ~80% des entreprises gèrent l'onboarding IT manuellement",
+        "ServiceNow/SailPoint : ~5% en provisioning automatique complet"
+      ]
+    },
+    "q3": {
+      "label": "Identité (SSO)",
+      "national_avg": 58,
+      "sources": [
+        "CESIN 2025 : 45% des entreprises imposent encore des mots de passe multiples",
+        "Wavestone 2025 : 20% ont un SSO total sans shadow IT"
+      ]
+    },
+    "q4": {
+      "label": "Source de vérité",
+      "national_avg": 37,
+      "sources": [
+        "Opendatasoft/Odoxa 2024 : 63% des organisations ont des données fragmentées entre directions"
+      ]
+    },
+    "q5": {
+      "label": "Souveraineté Data",
+      "national_avg": 33,
+      "sources": [
+        "CESIN 2025 : 52% des entreprises en situation de lock-in SaaS",
+        "Environ 15% ont une gestion centralisée type LakeHouse"
+      ]
+    },
+    "q6": {
+      "label": "Pilotage BI",
+      "national_avg": 35,
+      "sources": [
+        "Neocell 2025 : 75% des PME pilotent encore via Excel",
+        "IDC France : 67% des grandes entreprises ont initié un projet BI structuré"
+      ]
+    },
+    "q7": {
+      "label": "Maturité IA",
+      "national_avg": 38,
+      "sources": [
+        "Bpifrance/IFOP 2026 : 55% des TPE-PME utilisent la GenAI",
+        "Seulement 9% ont formalisé un cadre d'usage interne"
+      ]
+    }
+  }
+}

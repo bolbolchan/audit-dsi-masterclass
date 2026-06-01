@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="fr" class="h-full">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Masterclass DSI — Dashboard Collectif</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              orange: '#FC8854',
+              'orange-light': '#FD9F49',
+              'orange-dark': '#F73F0B',
+              navy: '#001441',
+              'navy-light': '#0a2260',
+              'navy-lighter': '#122a6b',
+              peach: '#ffeae3',
+              gray: '#242424',
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          borderRadius: {
+            'card': '20px',
+          },
+          boxShadow: {
+            'card': '0px 15px 25px rgba(0,0,0,0.1)',
+            'card-glow': '0px 15px 40px rgba(252,136,84,0.15)',
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { height: 100%; overflow: hidden; font-family: 'Inter', sans-serif; }
+
+    /* Custom scrollbar for synthesis */
+    .synthesis-scroll::-webkit-scrollbar { width: 6px; }
+    .synthesis-scroll::-webkit-scrollbar-track { background: rgba(255,255,255,0.05); border-radius: 3px; }
+    .synthesis-scroll::-webkit-scrollbar-thumb { background: rgba(252,136,84,0.4); border-radius: 3px; }
+    .synthesis-scroll::-webkit-scrollbar-thumb:hover { background: rgba(252,136,84,0.6); }
+
+    /* Gradient button */
+    .btn-brand {
+      background: linear-gradient(180deg, #FD9F49 0%, #F73F0B 100%);
+      transition: all 0.3s ease;
+    }
+    .btn-brand:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 20px rgba(247, 63, 11, 0.35);
+    }
+    .btn-brand:active { transform: translateY(0); }
+
+    /* Pulse animation for live indicator */
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(1.3); }
+    }
+    .pulse-dot { animation: pulse-dot 2s ease-in-out infinite; }
+
+    /* Spinner */
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .spinner {
+      width: 28px; height: 28px;
+      border: 3px solid rgba(252,136,84,0.2);
+      border-top-color: #FC8854;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    /* Fade-in animation */
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .fade-in { animation: fadeInUp 0.6s ease-out forwards; }
+
+    /* Glass card style */
+    .glass-card {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      backdrop-filter: blur(12px);
+    }
+
+    /* Verbatim rotation */
+    @keyframes fadeSwitch {
+      0%, 90% { opacity: 1; }
+      95%, 100% { opacity: 0; }
+    }
+    .verbatim-rotate { animation: fadeSwitch 6s ease-in-out; }
+  </style>
+</head>
+
+<body class="bg-brand-navy text-white h-full flex flex-col">
+
+  <!-- ============================================ -->
+  <!-- HEADER BAR                                    -->
+  <!-- ============================================ -->
+  <header class="flex-shrink-0 w-full px-6 py-3 flex items-center justify-between border-b border-white/10" style="background: linear-gradient(135deg, #001441 0%, #0a2260 100%);">
+    <div class="flex items-center gap-4">
+      <img src="/static/assets/logo.svg" alt="Logo" class="h-10 w-auto object-contain" onerror="this.style.display='none'" />
+      <div class="h-8 w-px bg-white/20 hidden sm:block"></div>
+      <div>
+        <h1 class="text-xl md:text-2xl font-bold tracking-tight">
+          Masterclass DSI
+          <span class="text-brand-orange">&mdash;</span>
+          <span class="font-medium text-white/80">R&eacute;sultats Collectifs</span>
+        </h1>
+        <p id="punchline-text" class="text-sm text-brand-orange/80 italic font-light mt-1 hidden"></p>
+      </div>
+    </div>
+    <div class="flex items-center gap-4">
+      <!-- Live indicator -->
+      <div class="flex items-center gap-2 glass-card rounded-full px-4 py-2">
+        <span class="pulse-dot inline-block w-2.5 h-2.5 rounded-full" id="live-dot" style="background: #34D399;"></span>
+        <span class="text-sm font-medium text-white/70" id="vote-status-header">Vote en cours</span>
+      </div>
+      <!-- Participant count badge -->
+      <div class="flex items-center gap-2 rounded-full px-5 py-2 font-semibold text-sm" style="background: linear-gradient(180deg, #FD9F49 0%, #F73F0B 100%);">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z"/></svg>
+        <span id="participant-count">0</span> participants
+      </div>
+    </div>
+  </header>
+
+  <!-- ============================================ -->
+  <!-- MAIN CONTENT: 2-column layout                -->
+  <!-- ============================================ -->
+  <main class="flex-1 min-h-0 flex flex-col lg:flex-row gap-4 p-4 overflow-hidden">
+
+    <!-- LEFT COLUMN — Radar Chart (60%) -->
+    <section class="lg:w-[60%] flex flex-col min-h-0">
+      <div class="glass-card rounded-card shadow-card flex-1 flex flex-col p-5 min-h-0">
+        <h2 class="text-lg font-semibold mb-3 flex items-center gap-2">
+          <svg class="w-5 h-5 text-brand-orange" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 3v11.25A2.25 2.25 0 006 16.5h2.25M3.75 3h-1.5m1.5 0h16.5m0 0h1.5m-1.5 0v11.25A2.25 2.25 0 0118 16.5h-2.25m-7.5 0h7.5m-7.5 0l-1 3m8.5-3l1 3m0 0l.5 1.5m-.5-1.5h-9.5m0 0l-.5 1.5m.75-9l3-3 2.148 2.148A12.061 12.061 0 0116.5 7.605"/></svg>
+          Profil de Maturit&eacute; IT
+        </h2>
+        <div class="flex-1 min-h-0 relative">
+          <canvas id="radarChart"></canvas>
+        </div>
+        <!-- Legend -->
+        <div class="flex items-center justify-center gap-8 mt-3 text-sm">
+          <div class="flex items-center gap-2">
+            <span class="inline-block w-4 h-1 rounded-full bg-brand-orange"></span>
+            <span class="text-white/80 font-medium">Votre R&eacute;alit&eacute; Collective</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="inline-block w-4 h-1 rounded-full bg-gray-400" style="border-top: 2px dashed #6B7280;height:0;"></span>
+            <span class="text-white/80 font-medium">Moyenne Nationale FR</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT COLUMN — Synthesis & Stats (40%) -->
+    <section class="lg:w-[40%] flex flex-col gap-4 min-h-0 overflow-hidden">
+
+      <!-- Stats Card -->
+      <div class="glass-card rounded-card shadow-card p-5 flex-shrink-0">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-xs uppercase tracking-widest text-white/40 font-semibold mb-1">Participants</p>
+            <p class="text-5xl font-black text-brand-orange leading-none" id="participant-big">0</p>
+          </div>
+          <div class="text-right">
+            <p class="text-xs uppercase tracking-widest text-white/40 font-semibold mb-1">Statut du vote</p>
+            <div class="flex items-center gap-2 justify-end">
+              <span class="inline-block w-2.5 h-2.5 rounded-full" id="status-dot" style="background: #34D399;"></span>
+              <span class="text-lg font-bold" id="vote-status-label">Ouvert</span>
+            </div>
+          </div>
+        </div>
+        <!-- Progress bar (visual flair) -->
+        <div class="mt-4 h-1.5 w-full rounded-full bg-white/10 overflow-hidden">
+          <div class="h-full rounded-full transition-all duration-1000 ease-out" id="progress-bar" style="width: 0%; background: linear-gradient(90deg, #FD9F49, #F73F0B);"></div>
+        </div>
+      </div>
+
+      <!-- Synthesis Card -->
+      <div class="glass-card rounded-card shadow-card p-5 flex-1 flex flex-col min-h-0">
+        <h2 class="text-lg font-semibold mb-3 flex items-center gap-2 flex-shrink-0">
+          <svg class="w-5 h-5 text-brand-orange" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.455 2.456L21.75 6l-1.036.259a3.375 3.375 0 00-2.455 2.456zM16.894 20.567L16.5 21.75l-.394-1.183a2.25 2.25 0 00-1.423-1.423L13.5 18.75l1.183-.394a2.25 2.25 0 001.423-1.423l.394-1.183.394 1.183a2.25 2.25 0 001.423 1.423l1.183.394-1.183.394a2.25 2.25 0 00-1.423 1.423z"/></svg>
+          Synth&egrave;se IA
+        </h2>
+
+        <!-- Loading state -->
+        <div id="synthesis-loading" class="flex-1 flex flex-col items-center justify-center gap-4">
+          <div class="spinner"></div>
+          <p class="text-white/50 text-sm font-medium" id="synthesis-loading-text">En attente de la cl&ocirc;ture du vote&hellip;</p>
+        </div>
+
+        <!-- Synthesis content (hidden by default) -->
+        <div id="synthesis-content" class="flex-1 min-h-0 hidden">
+          <div class="h-full overflow-y-auto synthesis-scroll pr-2">
+            <div id="synthesis-text" class="text-white/85 text-base leading-relaxed font-light"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Objections Card -->
+      <div class="glass-card rounded-card shadow-card p-5 hidden flex flex-col" id="objections-card" style="border-left: 3px solid #FC8854; flex: 1 1 0; min-height: 0; max-height: 100%; overflow: hidden;">
+        <h2 class="text-lg font-semibold mb-3 flex items-center gap-2 flex-shrink-0">
+          <svg class="w-5 h-5 text-brand-orange" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m0-10.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z"/></svg>
+          Lever les objections
+        </h2>
+        <div class="flex-1 overflow-y-auto synthesis-scroll pr-2" style="min-height: 0;">
+          <div id="objections-text" class="text-white/85 text-sm leading-relaxed font-light"></div>
+        </div>
+      </div>
+
+      <!-- Verbatim Highlights Card -->
+      <div class="glass-card rounded-card shadow-card p-5 flex-shrink-0" id="verbatim-card" style="min-height: 100px;">
+        <h2 class="text-sm font-semibold mb-2 flex items-center gap-2 text-white/60">
+          <svg class="w-4 h-4 text-brand-orange" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7.5 8.25h9m-9 3H12m-9.75 1.51c0 1.6 1.123 2.994 2.707 3.227 1.129.166 2.27.293 3.423.379.35.026.67.21.865.501L12 21l2.755-4.133a1.14 1.14 0 01.865-.501 48.172 48.172 0 003.423-.379c1.584-.233 2.707-1.626 2.707-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0012 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v6.018z"/></svg>
+          Verbatims des participants
+        </h2>
+        <div id="verbatim-container" class="relative overflow-hidden" style="min-height: 40px;">
+          <p id="verbatim-text" class="text-white/70 text-sm italic leading-relaxed transition-opacity duration-500">&laquo; En attente des r&eacute;ponses&hellip; &raquo;</p>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- ============================================ -->
+  <!-- ADMIN CONTROLS (bottom bar)                  -->
+  <!-- ============================================ -->
+  <footer class="flex-shrink-0 border-t border-white/10 px-6 py-3" style="background: rgba(0,20,65,0.8);">
+    <div class="flex items-center justify-between gap-4 max-w-screen-xl mx-auto">
+      <div class="flex items-center gap-2 text-xs text-white/30">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 011.37.49l1.296 2.247a1.125 1.125 0 01-.26 1.431l-1.003.827c-.293.24-.438.613-.431.992a6.759 6.759 0 010 .255c-.007.378.138.75.43.99l1.005.828c.424.35.534.954.26 1.43l-1.298 2.247a1.125 1.125 0 01-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.57 6.57 0 01-.22.128c-.331.183-.581.495-.644.869l-.213 1.28c-.09.543-.56.941-1.11.941h-2.594c-.55 0-1.02-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 01-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 01-1.369-.49l-1.297-2.247a1.125 1.125 0 01.26-1.431l1.004-.827c.292-.24.437-.613.43-.992a6.932 6.932 0 010-.255c.007-.378-.138-.75-.43-.99l-1.004-.828a1.125 1.125 0 01-.26-1.43l1.297-2.247a1.125 1.125 0 011.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.087.22-.128.332-.183.582-.495.644-.869l.214-1.281z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        Admin
+      </div>
+      <div class="flex items-center gap-3 flex-1 max-w-xl">
+        <input
+          type="password"
+          id="admin-token"
+          placeholder="Token admin"
+          class="flex-1 bg-white/5 border border-white/10 rounded-lg px-4 py-2 text-sm text-white placeholder-white/30 focus:outline-none focus:ring-2 focus:ring-brand-orange/50 focus:border-brand-orange/50 transition"
+        />
+        <button
+          id="btn-close-vote"
+          class="btn-brand text-white font-semibold text-sm px-6 py-2 rounded-lg whitespace-nowrap"
+          onclick="closeVote()"
+        >
+          Cl&ocirc;turer le vote
+        </button>
+        <button
+          id="btn-reset"
+          class="hidden bg-red-600/80 hover:bg-red-500 text-white font-semibold text-sm px-6 py-2 rounded-lg whitespace-nowrap border border-red-400/30 transition"
+          onclick="resetVote()"
+        >
+          Purger &amp; relancer
+        </button>
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="inline-block w-2 h-2 rounded-full" id="admin-status-dot" style="background: #34D399;"></span>
+        <span class="text-xs text-white/40" id="admin-status-text">Vote ouvert</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ============================================ -->
+  <!-- INLINE JS: Polling + Chart + Admin actions   -->
+  <!-- ============================================ -->
+  <script>
+    // ========================================
+    // STATE
+    // ========================================
+    let radarChart = null;
+    let isVoteClosed = false;
+    let synthesisLoaded = false;
+    let verbatims = [];
+    let currentVerbatimIndex = 0;
+
+    const AXES_LABELS = [
+      'Onboarding IT',
+      'Identité (SSO)',
+      'Source de vérité',
+      'Souveraineté Data',
+      'Pilotage BI',
+      'Maturité IA'
+    ];
+
+    // National averages (from benchmarks.json)
+    let NATIONAL_AVERAGES = [42, 58, 37, 33, 35, 38];
+
+    // Room data (will be updated from API)
+    let roomScores = [0, 0, 0, 0, 0, 0];
+
+    // ========================================
+    // RADAR CHART SETUP
+    // ========================================
+    function initRadarChart() {
+      const ctx = document.getElementById('radarChart').getContext('2d');
+
+      radarChart = new Chart(ctx, {
+        type: 'radar',
+        data: {
+          labels: AXES_LABELS,
+          datasets: [
+            {
+              label: 'Votre Réalité Collective',
+              data: roomScores,
+              backgroundColor: 'rgba(252, 136, 84, 0.25)',
+              borderColor: '#FC8854',
+              borderWidth: 3,
+              pointBackgroundColor: '#FC8854',
+              pointBorderColor: '#fff',
+              pointBorderWidth: 2,
+              pointRadius: 6,
+              pointHoverRadius: 8,
+              fill: true,
+            },
+            {
+              label: 'Moyenne Nationale FR',
+              data: NATIONAL_AVERAGES,
+              backgroundColor: 'rgba(107, 114, 128, 0.08)',
+              borderColor: '#6B7280',
+              borderWidth: 2,
+              borderDash: [8, 4],
+              pointBackgroundColor: '#6B7280',
+              pointBorderColor: '#fff',
+              pointBorderWidth: 1,
+              pointRadius: 4,
+              pointHoverRadius: 6,
+              fill: true,
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              display: false, // We use custom legend
+            },
+            tooltip: {
+              backgroundColor: 'rgba(0, 20, 65, 0.95)',
+              titleFont: { family: 'Inter', size: 14, weight: '600' },
+              bodyFont: { family: 'Inter', size: 13 },
+              padding: 14,
+              cornerRadius: 12,
+              borderColor: 'rgba(252, 136, 84, 0.3)',
+              borderWidth: 1,
+              callbacks: {
+                label: function(context) {
+                  return context.dataset.label + ' : ' + context.parsed.r + '/100';
+                }
+              }
+            }
+          },
+          scales: {
+            r: {
+              min: 0,
+              max: 100,
+              ticks: {
+                stepSize: 20,
+                color: 'rgba(255,255,255,0.3)',
+                backdropColor: 'transparent',
+                font: { family: 'Inter', size: 12 }
+              },
+              grid: {
+                color: 'rgba(255,255,255,0.08)',
+                lineWidth: 1,
+              },
+              angleLines: {
+                color: 'rgba(255,255,255,0.1)',
+                lineWidth: 1,
+              },
+              pointLabels: {
+                color: 'rgba(255,255,255,0.85)',
+                font: {
+                  family: 'Inter',
+                  size: 15,
+                  weight: '600',
+                },
+                padding: 18,
+              }
+            }
+          },
+          animation: {
+            duration: 800,
+            easing: 'easeOutQuart',
+          }
+        }
+      });
+    }
+
+    // ========================================
+    // UPDATE RADAR DATA
+    // ========================================
+    function updateRadar(newScores) {
+      if (!radarChart) return;
+      roomScores = newScores;
+      radarChart.data.datasets[0].data = newScores;
+      radarChart.update('none'); // No animation on poll update (smoother)
+    }
+
+    // ========================================
+    // API POLLING
+    // ========================================
+
+    // Poll /api/stats every 3 seconds
+    async function pollStats() {
+      try {
+        const res = await fetch('/api/stats');
+        if (!res.ok) return;
+        const data = await res.json();
+
+        const count = data.total_responses ?? 0;
+        document.getElementById('participant-count').textContent = count;
+        document.getElementById('participant-big').textContent = count;
+
+        // Update progress bar (visual: assume ~30 expected)
+        const pct = Math.min(100, Math.round((count / 30) * 100));
+        document.getElementById('progress-bar').style.width = pct + '%';
+
+        // Vote status
+        const open = data.voting_open ?? true;
+        if (!open && !isVoteClosed) {
+          onVoteClosed();
+        }
+      } catch (e) {
+        // Silently ignore network errors
+      }
+    }
+
+    // Poll /api/results every 5 seconds
+    async function pollResults() {
+      try {
+        const res = await fetch('/api/results');
+        if (!res.ok) return;
+        const data = await res.json();
+
+        // Extract room averages from API response
+        if (data.room_avg && Array.isArray(data.room_avg) && data.room_avg.length === 6) {
+          updateRadar(data.room_avg.map(s => Math.round(s)));
+        }
+        // Update national averages from API if provided
+        if (data.national_avg && Array.isArray(data.national_avg) && data.national_avg.length === 6) {
+          NATIONAL_AVERAGES = data.national_avg;
+          if (radarChart) {
+            radarChart.data.datasets[1].data = NATIONAL_AVERAGES;
+            radarChart.update('none');
+          }
+        }
+        // Extract verbatims
+        if (data.verbatims && Array.isArray(data.verbatims) && data.verbatims.length > 0) {
+          verbatims = data.verbatims;
+        }
+      } catch (e) {
+        // Silently ignore
+      }
+    }
+
+    // Poll /api/synthesis every 5 seconds (only after vote closed)
+    async function pollSynthesis() {
+      if (!isVoteClosed || synthesisLoaded) return;
+      try {
+        const res = await fetch('/api/synthesis');
+        if (!res.ok) return;
+        const data = await res.json();
+
+        if (data.status === 'ready' && data.text && data.text.length > 0) {
+          showSynthesis(data.text);
+        }
+      } catch (e) {
+        // Silently ignore
+      }
+    }
+
+    let objectionsLoaded = false;
+    let punchlineLoaded = false;
+
+    // Poll /api/objections every 5 seconds (only after vote closed)
+    async function pollObjections() {
+      if (!isVoteClosed || objectionsLoaded) return;
+      try {
+        const res = await fetch('/api/objections');
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data.status === 'ready' && data.text && data.text.length > 0) {
+          showObjections(data.text);
+        }
+      } catch (e) {}
+    }
+
+    // Poll /api/punchline every 5 seconds (only after vote closed)
+    async function pollPunchline() {
+      if (!isVoteClosed || punchlineLoaded) return;
+      try {
+        const res = await fetch('/api/punchline');
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data.status === 'ready' && data.text && data.text.length > 0) {
+          punchlineLoaded = true;
+          const el = document.getElementById('punchline-text');
+          el.textContent = '\u00ab ' + data.text + ' \u00bb';
+          el.classList.remove('hidden');
+        }
+      } catch (e) {}
+    }
+
+    function showObjections(text) {
+      objectionsLoaded = true;
+      const card = document.getElementById('objections-card');
+      card.classList.remove('hidden');
+      card.classList.add('fade-in');
+
+      const html = text
+        .replace(/\*\*(.*?)\*\*/g, '<strong class="text-brand-orange font-semibold">$1</strong>')
+        .replace(/→/g, '<span class="text-white/40">\u2192</span>')
+        .replace(/\n\n/g, '</p><p class="mt-3">')
+        .replace(/\n/g, '<br/>');
+
+      document.getElementById('objections-text').innerHTML = '<p>' + html + '</p>';
+    }
+
+    // ========================================
+    // VOTE CLOSED HANDLER
+    // ========================================
+    function onVoteClosed() {
+      isVoteClosed = true;
+
+      // Update UI indicators
+      document.getElementById('vote-status-header').textContent = 'Vote clôturé';
+      document.getElementById('live-dot').style.background = '#EF4444';
+      document.getElementById('status-dot').style.background = '#EF4444';
+      document.getElementById('vote-status-label').textContent = 'Clôturé';
+      document.getElementById('admin-status-dot').style.background = '#EF4444';
+      document.getElementById('admin-status-text').textContent = 'Vote clôturé';
+      document.getElementById('synthesis-loading-text').textContent = 'Analyse en cours…';
+
+      // Hide close vote button, show reset button
+      document.getElementById('btn-close-vote').classList.add('hidden');
+      document.getElementById('btn-reset').classList.remove('hidden');
+    }
+
+    // ========================================
+    // VOTE RESET HANDLER
+    // ========================================
+    function onVoteReset() {
+      isVoteClosed = false;
+      synthesisLoaded = false;
+      objectionsLoaded = false;
+      punchlineLoaded = false;
+      verbatims = [];
+      currentVerbatimIndex = 0;
+
+      // Reset UI indicators
+      document.getElementById('vote-status-header').textContent = 'Vote en cours';
+      document.getElementById('live-dot').style.background = '#34D399';
+      document.getElementById('status-dot').style.background = '#34D399';
+      document.getElementById('vote-status-label').textContent = 'Ouvert';
+      document.getElementById('admin-status-dot').style.background = '#34D399';
+      document.getElementById('admin-status-text').textContent = 'Vote ouvert';
+      document.getElementById('participant-count').textContent = '0';
+      document.getElementById('participant-big').textContent = '0';
+      document.getElementById('progress-bar').style.width = '0%';
+
+      // Reset synthesis
+      document.getElementById('synthesis-loading').classList.remove('hidden');
+      document.getElementById('synthesis-loading-text').textContent = 'En attente de la cl\u00f4ture du vote\u2026';
+      document.getElementById('synthesis-content').classList.add('hidden');
+      document.getElementById('synthesis-text').innerHTML = '';
+
+      // Reset objections & punchline
+      document.getElementById('objections-card').classList.add('hidden');
+      document.getElementById('objections-text').innerHTML = '';
+      document.getElementById('punchline-text').classList.add('hidden');
+      document.getElementById('punchline-text').textContent = '';
+
+      // Reset verbatims
+      document.getElementById('verbatim-text').textContent = '\u00ab En attente des r\u00e9ponses\u2026 \u00bb';
+
+      // Reset radar
+      updateRadar([0, 0, 0, 0, 0, 0]);
+
+      // Show close vote button, hide reset
+      document.getElementById('btn-close-vote').classList.remove('hidden');
+      document.getElementById('btn-reset').classList.add('hidden');
+    }
+
+    // ========================================
+    // SHOW SYNTHESIS
+    // ========================================
+    function showSynthesis(text) {
+      synthesisLoaded = true;
+      document.getElementById('synthesis-loading').classList.add('hidden');
+
+      const contentEl = document.getElementById('synthesis-content');
+      contentEl.classList.remove('hidden');
+      contentEl.classList.add('fade-in');
+
+      // Parse markdown-like formatting (basic)
+      const html = text
+        .replace(/\*\*(.*?)\*\*/g, '<strong class="text-brand-orange font-semibold">$1</strong>')
+        .replace(/\n\n/g, '</p><p class="mt-3">')
+        .replace(/\n- /g, '</p><li class="ml-4 mt-1 list-disc">')
+        .replace(/\n/g, '<br/>');
+
+      document.getElementById('synthesis-text').innerHTML = '<p>' + html + '</p>';
+    }
+
+    // ========================================
+    // VERBATIM ROTATION
+    // ========================================
+    function rotateVerbatims() {
+      if (verbatims.length === 0) return;
+      currentVerbatimIndex = (currentVerbatimIndex + 1) % verbatims.length;
+      const el = document.getElementById('verbatim-text');
+      el.style.opacity = '0';
+      setTimeout(() => {
+        const v = verbatims[currentVerbatimIndex];
+        el.textContent = '« ' + (typeof v === 'string' ? v : v.text ?? v.response ?? JSON.stringify(v)) + ' »';
+        el.style.opacity = '1';
+      }, 400);
+    }
+
+    // ========================================
+    // ADMIN ACTIONS
+    // ========================================
+    async function closeVote() {
+      const token = document.getElementById('admin-token').value.trim();
+      if (!token) {
+        alert('Veuillez entrer le token admin.');
+        return;
+      }
+      try {
+        const res = await fetch('/api/close-vote', {
+          method: 'POST',
+          headers: {
+            'Authorization': 'Bearer ' + token,
+            'Content-Type': 'application/json',
+          }
+        });
+        if (res.ok) {
+          onVoteClosed();
+        } else {
+          const err = await res.json().catch(() => ({}));
+          alert('Erreur : ' + (err.detail ?? err.message ?? res.statusText));
+        }
+      } catch (e) {
+        alert('Erreur réseau : ' + e.message);
+      }
+    }
+
+    async function resetVote() {
+      const token = document.getElementById('admin-token').value.trim();
+      if (!token) {
+        alert('Veuillez entrer le token admin.');
+        return;
+      }
+      if (!confirm('Purger toutes les réponses et relancer le vote ?')) return;
+      try {
+        const res = await fetch('/api/reset', {
+          method: 'POST',
+          headers: {
+            'Authorization': 'Bearer ' + token,
+            'Content-Type': 'application/json',
+          }
+        });
+        if (res.ok) {
+          onVoteReset();
+        } else {
+          const err = await res.json().catch(() => ({}));
+          alert('Erreur : ' + (err.detail ?? err.message ?? res.statusText));
+        }
+      } catch (e) {
+        alert('Erreur réseau : ' + e.message);
+      }
+    }
+
+    async function generateSynthesis() {
+      const token = document.getElementById('admin-token').value.trim();
+      if (!token) {
+        alert('Veuillez entrer le token admin.');
+        return;
+      }
+
+      document.getElementById('synthesis-loading-text').textContent = 'Analyse en cours…';
+      document.getElementById('synthesis-loading').classList.remove('hidden');
+      document.getElementById('synthesis-content').classList.add('hidden');
+
+      try {
+        const res = await fetch('/api/synthesis', {
+          method: 'POST',
+          headers: {
+            'Authorization': 'Bearer ' + token,
+            'Content-Type': 'application/json',
+          }
+        });
+        if (res.ok) {
+          const data = await res.json();
+          const text = data.synthesis ?? data.text ?? data.content ?? '';
+          if (text) showSynthesis(text);
+        } else {
+          const err = await res.json().catch(() => ({}));
+          alert('Erreur : ' + (err.detail ?? err.message ?? res.statusText));
+        }
+      } catch (e) {
+        alert('Erreur réseau : ' + e.message);
+      }
+    }
+
+    // ========================================
+    // INITIALIZATION
+    // ========================================
+    document.addEventListener('DOMContentLoaded', () => {
+      initRadarChart();
+
+      // Start polling
+      pollStats();
+      pollResults();
+      setInterval(pollStats, 3000);
+      setInterval(pollResults, 5000);
+      setInterval(pollSynthesis, 5000);
+      setInterval(pollObjections, 5000);
+      setInterval(pollPunchline, 5000);
+
+      // Verbatim rotation every 6 seconds
+      setInterval(rotateVerbatims, 6000);
+    });
+  </script>
+
+  <!-- External dashboard JS (can override/extend behavior) -->
+  <script src="/static/js/dashboard.js"></script>
+
+</body>
+</html>
